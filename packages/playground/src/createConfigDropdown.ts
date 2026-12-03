@@ -271,6 +271,9 @@ const createSelect = (title: string, id: string, blurb: string, sandbox: Sandbox
     sandbox.updateCompilerSetting(id, compilerIndex)
   }
 
+  const [major, minor] = sandbox.ts.versionMajorMinor.split(".").map(Number)
+  const es3Removed = id === "target" && (major > 5 || (major === 5 && minor >= 5))
+
   Object.keys(option)
     .filter(key => isNaN(Number(key)))
     .forEach(key => {
@@ -280,7 +283,8 @@ const createSelect = (title: string, id: string, blurb: string, sandbox: Sandbox
 
       const option = document.createElement("option")
       option.value = key
-      option.text = key
+      option.disabled = es3Removed && key === "ES3"
+      option.text = option.disabled ? "ES3 (unsupported since TypeScript 5.5)" : key
 
       select.appendChild(option)
     })
